@@ -8,8 +8,9 @@ const COURSES = [
     shortTitle: "College",
     tagline: "Build your path to college.",
     description:
-      "A guided journey to help students understand college choices, applications, essays, scholarships, and interviews.",
+      "A guided journey through college discovery, applications, essays, scholarships, interviews, and funding.",
     icon: "🎓",
+    accent: "teal",
     lessons: [
       "College Search & Selection",
       "Understanding Admission Requirements",
@@ -29,8 +30,9 @@ const COURSES = [
     shortTitle: "Finance",
     tagline: "Take control of your money.",
     description:
-      "Learn practical financial skills including budgeting, saving, banking, credit, investing, taxes, and planning.",
-    icon: "◈",
+      "Build practical money skills around budgeting, saving, banking, credit, investing, taxes, and financial planning.",
+    icon: "₹",
+    accent: "blue",
     lessons: [
       "Money Management Basics",
       "Budgeting",
@@ -52,6 +54,7 @@ const COURSES = [
     description:
       "Develop practical habits around nutrition, fitness, mental wellness, sleep, relationships, and digital wellbeing.",
     icon: "♡",
+    accent: "green",
     lessons: [
       "Healthy Eating",
       "Physical Fitness",
@@ -63,6 +66,45 @@ const COURSES = [
       "Digital Wellness",
       "Building Healthy Habits",
     ],
+  },
+];
+
+const FEATURES = [
+  {
+    number: "01",
+    title: "Choose your path",
+    text: "Pick the area that matters most to you and start with a clear learning path.",
+    icon: "◎",
+  },
+  {
+    number: "02",
+    title: "Learn step by step",
+    text: "Complete short, focused lessons without feeling overwhelmed by a huge course catalog.",
+    icon: "↗",
+  },
+  {
+    number: "03",
+    title: "See your progress",
+    text: "Know exactly what you've completed, what's next, and how close you are to your goals.",
+    icon: "✓",
+  },
+];
+
+const ROLES = [
+  {
+    title: "Students",
+    icon: "🎓",
+    text: "Follow a guided learning journey and build skills for college, money, health, and life.",
+  },
+  {
+    title: "Parents",
+    icon: "◉",
+    text: "Get a simple view of learning progress, completed lessons, and areas that need attention.",
+  },
+  {
+    title: "Educators",
+    icon: "✦",
+    text: "Support students with a clear picture of their learning journey and development.",
   },
 ];
 
@@ -80,10 +122,12 @@ export default function App() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  const totalCompleted =
-    progress.college + progress.finance + progress.health;
-
   const totalLessons = 27;
+
+  const totalCompleted =
+    progress.college +
+    progress.finance +
+    progress.health;
 
   const overallProgress = Math.round(
     (totalCompleted / totalLessons) * 100
@@ -92,10 +136,14 @@ export default function App() {
   const selected =
     COURSES.find((course) => course.id === selectedCourse) || null;
 
-  const openCourses = () => {
+  const scrollToSection = (id) => {
+    setMobileMenu(false);
+
     document
-      .getElementById("courses")
-      ?.scrollIntoView({ behavior: "smooth" });
+      .getElementById(id)
+      ?.scrollIntoView({
+        behavior: "smooth",
+      });
   };
 
   const markComplete = () => {
@@ -113,36 +161,54 @@ export default function App() {
     setActiveLesson(null);
   };
 
-  const getCourseProgress = (id) => progress[id];
+  const getCoursePercentage = (id) =>
+    Math.round((progress[id] / 9) * 100);
 
   return (
     <div className="elite-app">
+
       <style>{`
 
         /* =====================================================
-           ELITECLASS — PREMIUM SINGLE PAGE
+           ELITECLASS — PREMIUM EDUCATION PLATFORM
            ===================================================== */
 
         :root {
-          --brand: #005a7a;
-          --brand-dark: #003f57;
-          --brand-deep: #002f43;
-          --brand-light: #eaf6f8;
-          --brand-soft: #f1fafb;
+          --primary: #00657f;
+          --primary-dark: #00495e;
+          --primary-deep: #002f3d;
+          --primary-light: #e8f6f8;
 
-          --text: #14232b;
-          --muted: #68777f;
-          --border: #e5ecef;
+          --text: #12242d;
+          --text-soft: #52656e;
+          --text-light: #74858c;
 
+          --background: #f7fafb;
           --white: #ffffff;
-          --background: #f8fbfc;
 
-          --green: #16866c;
-          --orange: #c98129;
+          --border: #e3ebee;
 
-          --shadow-sm: 0 5px 20px rgba(0, 52, 70, .06);
-          --shadow-md: 0 18px 50px rgba(0, 52, 70, .10);
-          --shadow-lg: 0 30px 80px rgba(0, 52, 70, .15);
+          --green: #18866b;
+          --green-soft: #e6f5ef;
+
+          --blue: #4267a9;
+          --blue-soft: #edf2fb;
+
+          --orange: #c5822c;
+          --orange-soft: #fbf1e4;
+
+          --shadow-sm:
+            0 4px 18px rgba(0, 43, 57, .055);
+
+          --shadow-md:
+            0 18px 45px rgba(0, 43, 57, .10);
+
+          --shadow-lg:
+            0 30px 90px rgba(0, 35, 47, .17);
+
+          --radius-sm: 10px;
+          --radius-md: 16px;
+          --radius-lg: 24px;
         }
 
         * {
@@ -156,14 +222,19 @@ export default function App() {
         }
 
         body {
+          margin: 0;
           font-family:
             Inter,
+            ui-sans-serif,
             -apple-system,
             BlinkMacSystemFont,
             "Segoe UI",
             sans-serif;
+
           background: var(--background);
           color: var(--text);
+
+          -webkit-font-smoothing: antialiased;
         }
 
         button,
@@ -176,122 +247,167 @@ export default function App() {
         }
 
         a {
-          color: inherit;
           text-decoration: none;
+          color: inherit;
         }
 
         /* =====================================================
-           NAVBAR
+           NAVIGATION
            ===================================================== */
 
         .navbar {
-          height: 78px;
+          height: 76px;
           padding: 0 6%;
+
           display: flex;
           align-items: center;
           justify-content: space-between;
 
-          background: rgba(255,255,255,.94);
-          backdrop-filter: blur(18px);
-
-          border-bottom: 1px solid rgba(0,90,122,.09);
-
           position: sticky;
           top: 0;
           z-index: 1000;
+
+          background: rgba(255,255,255,.93);
+          backdrop-filter: blur(18px);
+
+          border-bottom: 1px solid rgba(0,76,96,.08);
         }
 
         .brand {
           display: flex;
           align-items: center;
-          gap: 10px;
-          font-size: 23px;
-          font-weight: 800;
-          letter-spacing: -.6px;
-          color: var(--brand-dark);
+          gap: 11px;
+
+          font-size: 22px;
+          font-weight: 850;
+          letter-spacing: -.8px;
+
+          color: var(--primary-dark);
         }
 
         .brand-symbol {
-          width: 39px;
-          height: 39px;
-          border-radius: 11px;
+          width: 38px;
+          height: 38px;
+
           display: flex;
           align-items: center;
           justify-content: center;
 
-          background: var(--brand);
-          color: white;
+          border-radius: 11px;
 
-          font-size: 20px;
-          font-weight: 800;
+          color: white;
+          background:
+            linear-gradient(
+              145deg,
+              #087f98,
+              #004e66
+            );
+
+          font-size: 19px;
+          font-weight: 900;
 
           box-shadow:
-            0 7px 18px rgba(0,90,122,.23);
+            0 8px 20px rgba(0,91,117,.20);
         }
 
         .nav-links {
           display: flex;
           align-items: center;
-          gap: 32px;
+          gap: 30px;
 
-          color: #63727a;
-          font-size: 14px;
-          font-weight: 600;
+          color: var(--text-soft);
+
+          font-size: 13px;
+          font-weight: 700;
         }
 
         .nav-links a {
+          position: relative;
+          transition: .2s ease;
+        }
+
+        .nav-links a::after {
+          content: "";
+          position: absolute;
+
+          left: 0;
+          bottom: -8px;
+
+          width: 0;
+          height: 2px;
+
+          border-radius: 20px;
+
+          background: var(--primary);
+
           transition: .2s ease;
         }
 
         .nav-links a:hover {
-          color: var(--brand);
+          color: var(--primary);
+        }
+
+        .nav-links a:hover::after {
+          width: 100%;
         }
 
         .nav-actions {
           display: flex;
-          gap: 10px;
+          align-items: center;
+          gap: 9px;
         }
 
-        .outline-button,
-        .brand-button {
-          border-radius: 9px;
-          padding: 11px 18px;
-          font-weight: 700;
-          font-size: 14px;
-          transition: .2s ease;
+        .btn {
+          border-radius: 10px;
+
+          padding: 11px 17px;
+
+          border: 1px solid transparent;
+
+          font-size: 13px;
+          font-weight: 800;
+
+          transition:
+            transform .2s ease,
+            background .2s ease,
+            border .2s ease;
         }
 
-        .outline-button {
-          border: 1px solid #dbe5e8;
-          background: white;
-          color: var(--brand-dark);
-        }
-
-        .brand-button {
-          border: 1px solid var(--brand);
-          background: var(--brand);
-          color: white;
-
-          box-shadow: 0 8px 20px rgba(0,90,122,.16);
-        }
-
-        .brand-button:hover {
-          background: var(--brand-dark);
-          border-color: var(--brand-dark);
+        .btn:hover {
           transform: translateY(-1px);
         }
 
-        .outline-button:hover {
-          border-color: var(--brand);
-          color: var(--brand);
+        .btn-outline {
+          color: var(--primary-dark);
+          background: white;
+          border-color: var(--border);
+        }
+
+        .btn-outline:hover {
+          border-color: #b7d1d7;
+          background: #fafdfe;
+        }
+
+        .btn-primary {
+          color: white;
+          background: var(--primary);
+
+          box-shadow:
+            0 8px 22px rgba(0,91,117,.17);
+        }
+
+        .btn-primary:hover {
+          background: var(--primary-dark);
         }
 
         .menu-button {
           display: none;
+
           border: none;
           background: transparent;
-          color: var(--brand);
-          font-size: 28px;
+
+          font-size: 25px;
+          color: var(--primary-dark);
         }
 
         /* =====================================================
@@ -299,39 +415,55 @@ export default function App() {
            ===================================================== */
 
         .hero {
-          min-height: 670px;
-          padding: 85px 6%;
+          min-height: 650px;
+
+          padding:
+            86px 6%
+            96px;
 
           display: grid;
           grid-template-columns: 1.05fr .95fr;
+
           align-items: center;
-          gap: 70px;
+          gap: 75px;
+
+          position: relative;
+          overflow: hidden;
 
           background:
             radial-gradient(
-              circle at 86% 18%,
-              rgba(0,138,157,.10),
+              circle at 82% 15%,
+              rgba(12,139,158,.10),
+              transparent 27%
+            ),
+            radial-gradient(
+              circle at 10% 90%,
+              rgba(54,143,155,.06),
               transparent 30%
             ),
             linear-gradient(
               180deg,
-              #ffffff 0%,
-              #f5fafb 100%
+              #ffffff,
+              #f3f9fa
             );
-
-          position: relative;
-          overflow: hidden;
         }
 
-        .hero::after {
+        .hero::before {
           content: "";
+
           position: absolute;
-          width: 500px;
-          height: 500px;
+
+          width: 580px;
+          height: 580px;
+
+          right: -330px;
+          top: -280px;
+
           border-radius: 50%;
-          border: 1px solid rgba(0,90,122,.07);
-          right: -230px;
-          bottom: -230px;
+
+          border:
+            1px solid
+            rgba(0,101,127,.08);
         }
 
         .hero-content {
@@ -340,191 +472,305 @@ export default function App() {
         }
 
         .eyebrow {
-          color: var(--brand);
-          font-size: 12px;
-          font-weight: 800;
-          letter-spacing: 1.8px;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+
+          margin-bottom: 17px;
+
+          color: var(--primary);
+
+          font-size: 11px;
+          font-weight: 900;
+
+          letter-spacing: 1.7px;
           text-transform: uppercase;
-          margin-bottom: 16px;
+        }
+
+        .eyebrow::before {
+          content: "";
+
+          width: 22px;
+          height: 2px;
+
+          border-radius: 20px;
+
+          background: var(--primary);
         }
 
         .hero h1 {
           max-width: 720px;
 
-          font-size: clamp(45px, 5.2vw, 72px);
-          line-height: 1.02;
+          margin-bottom: 24px;
 
-          letter-spacing: -3.2px;
+          font-size:
+            clamp(46px, 5.5vw, 73px);
 
-          margin-bottom: 25px;
+          line-height: 1.01;
+
+          letter-spacing: -4px;
+          font-weight: 850;
         }
 
         .hero h1 span {
-          color: var(--brand);
+          color: var(--primary);
         }
 
         .hero-description {
           max-width: 610px;
 
-          color: var(--muted);
+          margin-bottom: 31px;
 
-          font-size: 18px;
+          color: var(--text-soft);
+
+          font-size: 17px;
           line-height: 1.75;
-
-          margin-bottom: 32px;
         }
 
         .hero-actions {
           display: flex;
-          gap: 12px;
           flex-wrap: wrap;
+          gap: 11px;
         }
 
         .hero-primary {
-          padding: 14px 22px;
           border: none;
-          border-radius: 10px;
+          border-radius: 11px;
 
-          background: var(--brand);
+          padding: 15px 21px;
+
           color: white;
+          background: var(--primary);
 
-          font-weight: 800;
+          font-size: 14px;
+          font-weight: 850;
 
           box-shadow:
-            0 12px 25px rgba(0,90,122,.20);
+            0 13px 27px
+            rgba(0,91,117,.20);
 
           transition: .2s ease;
         }
 
         .hero-primary:hover {
-          background: var(--brand-dark);
+          background: var(--primary-dark);
           transform: translateY(-2px);
         }
 
         .hero-secondary {
-          padding: 14px 22px;
-          border: 1px solid #dce6e9;
-          border-radius: 10px;
+          border: 1px solid var(--border);
+          border-radius: 11px;
 
+          padding: 15px 21px;
+
+          color: var(--primary-dark);
           background: white;
-          color: var(--brand-dark);
 
-          font-weight: 700;
+          font-size: 14px;
+          font-weight: 750;
+
+          transition: .2s ease;
+        }
+
+        .hero-secondary:hover {
+          border-color: #b9d1d6;
+          transform: translateY(-1px);
         }
 
         /* =====================================================
-           HERO DASHBOARD
+           LEARNING PREVIEW
            ===================================================== */
 
         .learning-preview {
           position: relative;
           z-index: 2;
 
-          background: white;
-          border: 1px solid var(--border);
+          padding: 27px;
+
+          border:
+            1px solid
+            rgba(0,75,94,.10);
+
           border-radius: 25px;
 
-          padding: 28px;
+          background:
+            linear-gradient(
+              145deg,
+              rgba(255,255,255,.98),
+              rgba(248,252,253,.98)
+            );
 
           box-shadow: var(--shadow-lg);
+
+          animation:
+            floatingCard 5s ease-in-out infinite;
+        }
+
+        @keyframes floatingCard {
+
+          0%,
+          100% {
+            transform: translateY(0);
+          }
+
+          50% {
+            transform: translateY(-7px);
+          }
+
         }
 
         .preview-header {
           display: flex;
-          align-items: center;
           justify-content: space-between;
+          align-items: center;
 
-          margin-bottom: 25px;
+          margin-bottom: 24px;
+        }
+
+        .preview-label {
+          color: var(--text-light);
+
+          font-size: 10px;
+          font-weight: 900;
+
+          letter-spacing: 1.3px;
+          text-transform: uppercase;
+
+          margin-bottom: 7px;
         }
 
         .preview-title {
           font-size: 18px;
-          font-weight: 800;
+          font-weight: 850;
+
+          letter-spacing: -.3px;
         }
 
         .preview-small {
-          color: var(--muted);
+          color: var(--text-light);
+
           font-size: 12px;
           margin-top: 5px;
         }
 
         .progress-ring {
-          width: 72px;
-          height: 72px;
-          border-radius: 50%;
+          width: 76px;
+          height: 76px;
 
           display: flex;
           align-items: center;
           justify-content: center;
 
+          position: relative;
+
+          border-radius: 50%;
+
           background:
             conic-gradient(
-              var(--brand)
+              var(--primary)
               ${overallProgress * 3.6}deg,
-              #e7eef0 0deg
+              #e4ecee 0deg
             );
 
-          position: relative;
+          box-shadow:
+            0 8px 20px
+            rgba(0,86,105,.08);
         }
 
         .progress-ring::after {
           content: "";
-          width: 56px;
-          height: 56px;
-          border-radius: 50%;
-          background: white;
+
           position: absolute;
+
+          width: 59px;
+          height: 59px;
+
+          border-radius: 50%;
+
+          background: white;
         }
 
         .progress-ring strong {
           position: relative;
           z-index: 2;
+
           font-size: 14px;
+          font-weight: 900;
+
+          color: var(--primary-dark);
         }
 
         .preview-course {
-          padding: 17px;
-          border: 1px solid #e8eef0;
-          border-radius: 15px;
+          padding: 16px;
 
-          margin-bottom: 11px;
+          margin-bottom: 10px;
 
-          background: #fbfdfe;
+          border:
+            1px solid
+            #e7edef;
+
+          border-radius: 14px;
+
+          background:
+            rgba(255,255,255,.8);
+
+          transition: .2s ease;
+        }
+
+        .preview-course:hover {
+          transform: translateX(3px);
+          border-color: #cfe1e5;
         }
 
         .preview-course-top {
           display: flex;
           justify-content: space-between;
-          gap: 15px;
+
+          gap: 12px;
+
           margin-bottom: 10px;
         }
 
         .preview-course-name {
-          font-weight: 700;
-          font-size: 14px;
+          font-size: 13px;
+          font-weight: 750;
         }
 
         .preview-count {
-          color: var(--muted);
-          font-size: 12px;
+          color: var(--text-light);
+
+          font-size: 11px;
+          font-weight: 700;
         }
 
         .progress-bar {
           height: 6px;
-          border-radius: 20px;
+
           overflow: hidden;
+
+          border-radius: 20px;
+
           background: #e6edef;
         }
 
         .progress-fill {
           height: 100%;
+
           border-radius: inherit;
-          background: var(--brand);
-          transition: width .4s ease;
+
+          background:
+            linear-gradient(
+              90deg,
+              #00657f,
+              #168fa3
+            );
+
+          transition:
+            width .5s cubic-bezier(.22,1,.36,1);
         }
 
         /* =====================================================
-           SECTIONS
+           GENERAL SECTION
            ===================================================== */
 
         .section {
@@ -533,189 +779,324 @@ export default function App() {
 
         .section-heading {
           max-width: 720px;
-          margin-bottom: 42px;
+
+          margin-bottom: 43px;
         }
 
         .section-heading h2 {
-          font-size: clamp(32px,4vw,45px);
-          letter-spacing: -1.5px;
-          line-height: 1.1;
-          margin-bottom: 12px;
+          margin-bottom: 14px;
+
+          font-size:
+            clamp(34px, 4vw, 48px);
+
+          line-height: 1.08;
+
+          letter-spacing: -2px;
+          font-weight: 850;
         }
 
         .section-heading p {
-          color: var(--muted);
-          line-height: 1.7;
+          color: var(--text-soft);
+
           font-size: 16px;
+          line-height: 1.75;
         }
 
         /* =====================================================
-           COURSE CARDS
+           COURSES
            ===================================================== */
 
         .course-grid {
           display: grid;
-          grid-template-columns: repeat(3,1fr);
-          gap: 22px;
+          grid-template-columns:
+            repeat(3, 1fr);
+
+          gap: 20px;
         }
 
         .course-card {
-          background: white;
-          border: 1px solid var(--border);
-          border-radius: 21px;
-
-          padding: 28px;
+          padding: 27px;
 
           position: relative;
           overflow: hidden;
+
+          border:
+            1px solid
+            var(--border);
+
+          border-radius: 22px;
+
+          background: white;
 
           box-shadow: var(--shadow-sm);
 
           transition:
             transform .25s ease,
             box-shadow .25s ease,
-            border-color .25s ease;
+            border .25s ease;
+        }
+
+        .course-card::before {
+          content: "";
+
+          position: absolute;
+
+          left: 0;
+          top: 0;
+
+          width: 100%;
+          height: 3px;
+
+          background:
+            linear-gradient(
+              90deg,
+              var(--primary),
+              transparent
+            );
+
+          opacity: .8;
         }
 
         .course-card:hover {
           transform: translateY(-7px);
+
+          border-color:
+            rgba(0,101,127,.18);
+
           box-shadow: var(--shadow-md);
-          border-color: rgba(0,90,122,.20);
         }
 
         .course-number {
-          color: #a0adb2;
-          font-size: 12px;
-          font-weight: 800;
-          letter-spacing: 1px;
-          margin-bottom: 25px;
+          color: #9aa9ae;
+
+          font-size: 11px;
+          font-weight: 900;
+
+          letter-spacing: 1.5px;
+
+          margin-bottom: 23px;
         }
 
         .course-icon {
-          width: 55px;
-          height: 55px;
-
-          border-radius: 15px;
+          width: 57px;
+          height: 57px;
 
           display: flex;
           align-items: center;
           justify-content: center;
 
-          background: var(--brand-light);
-          color: var(--brand);
+          margin-bottom: 20px;
 
-          font-size: 25px;
-          font-weight: 800;
+          border-radius: 16px;
 
-          margin-bottom: 21px;
+          color: var(--primary);
+          background: var(--primary-light);
+
+          font-size: 24px;
+          font-weight: 850;
+        }
+
+        .course-card:nth-child(2) .course-icon {
+          color: var(--blue);
+          background: var(--blue-soft);
+        }
+
+        .course-card:nth-child(3) .course-icon {
+          color: var(--green);
+          background: var(--green-soft);
         }
 
         .course-card h3 {
-          font-size: 22px;
-          letter-spacing: -.4px;
-          margin-bottom: 9px;
+          margin-bottom: 8px;
+
+          font-size: 21px;
+          font-weight: 850;
+
+          letter-spacing: -.5px;
         }
 
         .course-tagline {
-          color: var(--brand);
-          font-weight: 700;
-          font-size: 13px;
           margin-bottom: 12px;
+
+          color: var(--primary);
+
+          font-size: 12px;
+          font-weight: 800;
         }
 
         .course-description {
-          min-height: 80px;
-          color: var(--muted);
-          font-size: 14px;
-          line-height: 1.65;
+          min-height: 79px;
+
+          color: var(--text-soft);
+
+          font-size: 13px;
+          line-height: 1.7;
         }
 
         .course-progress-row {
           display: flex;
           justify-content: space-between;
+
           margin-top: 22px;
           margin-bottom: 8px;
 
-          font-size: 12px;
-          font-weight: 700;
+          font-size: 11px;
+          font-weight: 800;
         }
 
         .course-progress-row span:last-child {
-          color: var(--muted);
+          color: var(--primary);
         }
 
         .course-open {
           width: 100%;
+
           margin-top: 20px;
 
           padding: 13px;
 
-          border: 1px solid #dce8eb;
+          border:
+            1px solid
+            #d8e6e9;
+
           border-radius: 10px;
 
-          background: var(--brand-soft);
-          color: var(--brand);
+          color: var(--primary);
 
-          font-weight: 800;
+          background:
+            #f3fafb;
+
+          font-size: 13px;
+          font-weight: 850;
 
           transition: .2s ease;
         }
 
         .course-open:hover {
-          background: var(--brand);
           color: white;
-          border-color: var(--brand);
+          background: var(--primary);
+          border-color: var(--primary);
         }
 
         /* =====================================================
-           JOURNEY
+           HOW IT WORKS
            ===================================================== */
 
         .journey-section {
-          background: var(--brand-deep);
+          position: relative;
+          overflow: hidden;
+
           color: white;
+
+          background:
+            radial-gradient(
+              circle at 85% 20%,
+              rgba(40,151,165,.15),
+              transparent 25%
+            ),
+            var(--primary-deep);
+        }
+
+        .journey-section::after {
+          content: "";
+
+          position: absolute;
+
+          width: 430px;
+          height: 430px;
+
+          right: -240px;
+          bottom: -260px;
+
+          border-radius: 50%;
+
+          border:
+            1px solid
+            rgba(255,255,255,.07);
+        }
+
+        .journey-section .section-heading,
+        .journey-grid {
+          position: relative;
+          z-index: 2;
         }
 
         .journey-section .eyebrow {
-          color: #7ed1db;
+          color: #72c8d5;
+        }
+
+        .journey-section .eyebrow::before {
+          background: #72c8d5;
         }
 
         .journey-section .section-heading p {
-          color: #b7c9ce;
+          color: #a9c0c7;
         }
 
         .journey-grid {
           display: grid;
-          grid-template-columns: repeat(3,1fr);
-          gap: 18px;
+
+          grid-template-columns:
+            repeat(3, 1fr);
+
+          gap: 15px;
         }
 
         .journey-card {
-          padding: 29px;
+          padding: 28px;
 
-          border: 1px solid rgba(255,255,255,.10);
+          border:
+            1px solid
+            rgba(255,255,255,.10);
+
           border-radius: 18px;
 
-          background: rgba(255,255,255,.045);
+          background:
+            rgba(255,255,255,.045);
+
+          transition: .25s ease;
+        }
+
+        .journey-card:hover {
+          transform: translateY(-5px);
+
+          background:
+            rgba(255,255,255,.07);
+
+          border-color:
+            rgba(255,255,255,.18);
         }
 
         .journey-number {
-          color: #7ed1db;
-          font-size: 13px;
-          font-weight: 800;
-          letter-spacing: 1px;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
 
-          margin-bottom: 30px;
+          margin-bottom: 35px;
+
+          color: #72c8d5;
+
+          font-size: 11px;
+          font-weight: 900;
+
+          letter-spacing: 1.4px;
+        }
+
+        .journey-icon {
+          font-size: 20px;
         }
 
         .journey-card h3 {
-          font-size: 19px;
-          margin-bottom: 11px;
+          margin-bottom: 10px;
+
+          font-size: 18px;
+          font-weight: 800;
         }
 
         .journey-card p {
-          color: #adc0c6;
-          font-size: 14px;
+          color: #a9c0c7;
+
+          font-size: 13px;
           line-height: 1.7;
         }
 
@@ -724,14 +1105,19 @@ export default function App() {
            ===================================================== */
 
         .progress-section {
-          background: #f4f9fa;
+          background: #f3f8f9;
         }
 
         .progress-dashboard {
-          background: white;
-          border: 1px solid var(--border);
-          border-radius: 23px;
           padding: 30px;
+
+          border:
+            1px solid
+            var(--border);
+
+          border-radius: 23px;
+
+          background: white;
 
           box-shadow: var(--shadow-sm);
         }
@@ -740,87 +1126,209 @@ export default function App() {
           display: flex;
           justify-content: space-between;
           align-items: center;
+
           gap: 20px;
-          margin-bottom: 28px;
+
+          margin-bottom: 25px;
+        }
+
+        .dashboard-label {
+          color: var(--text-light);
+
+          font-size: 10px;
+          font-weight: 900;
+
+          letter-spacing: 1.3px;
+          text-transform: uppercase;
+
+          margin-bottom: 5px;
         }
 
         .dashboard-header h3 {
-          font-size: 22px;
+          font-size: 20px;
+          font-weight: 850;
         }
 
         .overall-percent {
-          font-size: 30px;
-          font-weight: 800;
-          color: var(--brand);
+          color: var(--primary);
+
+          font-size: 31px;
+          font-weight: 900;
+
+          letter-spacing: -1px;
         }
 
         .dashboard-progress {
-          height: 10px;
-          background: #e5edef;
-          border-radius: 20px;
+          height: 11px;
+
           overflow: hidden;
-          margin-bottom: 25px;
+
+          margin-bottom: 26px;
+
+          border-radius: 20px;
+
+          background: #e6edef;
         }
 
         .stats {
           display: grid;
-          grid-template-columns: repeat(3,1fr);
-          gap: 14px;
+
+          grid-template-columns:
+            repeat(3, 1fr);
+
+          gap: 13px;
         }
 
         .stat {
-          border: 1px solid var(--border);
+          padding: 20px;
+
+          border:
+            1px solid
+            var(--border);
+
           border-radius: 14px;
-          padding: 19px;
+
           background: #fbfdfe;
         }
 
         .stat strong {
           display: block;
-          font-size: 28px;
-          margin-bottom: 5px;
+
+          margin-bottom: 4px;
+
+          color: var(--text);
+
+          font-size: 27px;
+          font-weight: 900;
         }
 
         .stat span {
-          color: var(--muted);
-          font-size: 12px;
-          font-weight: 600;
+          color: var(--text-light);
+
+          font-size: 11px;
+          font-weight: 700;
         }
 
         /* =====================================================
-           ROLE SECTION
+           ROLES
            ===================================================== */
 
         .role-section {
-          padding: 70px 6%;
+          padding: 100px 6%;
+
           background: white;
         }
 
         .role-grid {
           display: grid;
-          grid-template-columns: repeat(3,1fr);
+
+          grid-template-columns:
+            repeat(3, 1fr);
+
           gap: 18px;
         }
 
         .role-card {
-          border: 1px solid var(--border);
+          padding: 26px;
+
+          border:
+            1px solid
+            var(--border);
+
           border-radius: 18px;
-          padding: 25px;
-          background: #fbfdfe;
+
+          background:
+            linear-gradient(
+              145deg,
+              #ffffff,
+              #f8fbfc
+            );
+
+          transition: .25s ease;
+        }
+
+        .role-card:hover {
+          transform: translateY(-5px);
+          box-shadow: var(--shadow-md);
         }
 
         .role-icon {
-          font-size: 26px;
-          color: var(--brand);
+          width: 48px;
+          height: 48px;
+
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
           margin-bottom: 17px;
+
+          border-radius: 14px;
+
+          background: var(--primary-light);
+
+          font-size: 21px;
         }
 
         .role-card h3 {
           margin-bottom: 8px;
+
+          font-size: 18px;
+          font-weight: 850;
         }
 
         .role-card p {
-          color: var(--muted);
+          color: var(--text-soft);
+
+          font-size: 13px;
+          line-height: 1.7;
+        }
+
+        /* =====================================================
+           CTA
+           ===================================================== */
+
+        .cta-section {
+          padding: 75px 6%;
+
+          background:
+            linear-gradient(
+              135deg,
+              #eaf6f8,
+              #f6fbfc
+            );
+        }
+
+        .cta-box {
+          display: flex;
+
+          justify-content: space-between;
+          align-items: center;
+
+          gap: 35px;
+
+          padding: 38px;
+
+          border:
+            1px solid
+            #d6e8eb;
+
+          border-radius: 24px;
+
+          background: white;
+
+          box-shadow: var(--shadow-sm);
+        }
+
+        .cta-box h2 {
+          margin-bottom: 8px;
+
+          font-size: 27px;
+          letter-spacing: -.9px;
+        }
+
+        .cta-box p {
+          color: var(--text-soft);
+
           font-size: 14px;
           line-height: 1.6;
         }
@@ -830,15 +1338,25 @@ export default function App() {
            ===================================================== */
 
         footer {
-          background: #002936;
+          padding: 60px 6% 28px;
+
           color: white;
-          padding: 60px 6% 30px;
+
+          background:
+            linear-gradient(
+              145deg,
+              #002b37,
+              #00232d
+            );
         }
 
         .footer-main {
           display: flex;
+
           justify-content: space-between;
-          gap: 40px;
+
+          gap: 45px;
+
           margin-bottom: 45px;
         }
 
@@ -847,113 +1365,239 @@ export default function App() {
         }
 
         footer .brand-symbol {
+          color: var(--primary);
           background: white;
-          color: var(--brand);
         }
 
         .footer-description {
-          color: #a9bec4;
-          max-width: 430px;
-          margin-top: 15px;
+          max-width: 410px;
+
+          margin-top: 14px;
+
+          color: #9db4ba;
+
+          font-size: 13px;
           line-height: 1.7;
-          font-size: 14px;
         }
 
         .footer-links {
           display: flex;
-          gap: 25px;
-          color: #b6c8cd;
-          font-size: 13px;
+
+          gap: 24px;
+
+          color: #afc2c7;
+
+          font-size: 12px;
+          font-weight: 650;
+        }
+
+        .footer-links a:hover {
+          color: white;
         }
 
         .copyright {
-          border-top: 1px solid rgba(255,255,255,.09);
           padding-top: 23px;
-          color: #779198;
-          font-size: 12px;
+
+          border-top:
+            1px solid
+            rgba(255,255,255,.08);
+
+          color: #6f8990;
+
+          font-size: 11px;
         }
 
         /* =====================================================
-           OVERLAY / MODAL
+           USER PANEL
+           ===================================================== */
+
+        .user-panel {
+          padding: 20px 6%;
+
+          background:
+            #edf7f8;
+
+          border-bottom:
+            1px solid
+            #dcebed;
+        }
+
+        .user-panel-inner {
+          display: flex;
+
+          align-items: center;
+          justify-content: space-between;
+
+          gap: 20px;
+
+          padding: 18px 22px;
+
+          border:
+            1px solid
+            var(--border);
+
+          border-radius: 16px;
+
+          background: white;
+
+          box-shadow: var(--shadow-sm);
+        }
+
+        .user-role {
+          margin-bottom: 4px;
+
+          color: var(--primary);
+
+          font-size: 9px;
+          font-weight: 900;
+
+          letter-spacing: 1.4px;
+          text-transform: uppercase;
+        }
+
+        .user-panel h3 {
+          font-size: 17px;
+          font-weight: 800;
+        }
+
+        /* =====================================================
+           MODAL
            ===================================================== */
 
         .overlay {
           position: fixed;
           inset: 0;
-          z-index: 2000;
 
-          background: rgba(0,25,34,.62);
-          backdrop-filter: blur(7px);
+          z-index: 3000;
 
           display: flex;
-          justify-content: center;
           align-items: center;
+          justify-content: center;
 
           padding: 20px;
+
+          background:
+            rgba(0,26,35,.68);
+
+          backdrop-filter: blur(8px);
         }
 
-        .course-modal {
-          width: min(760px,100%);
+        .course-modal,
+        .login-modal {
+          width: min(760px, 100%);
           max-height: 90vh;
+
           overflow-y: auto;
+
+          padding: 30px;
+
+          border-radius: 24px;
 
           background: white;
 
-          border-radius: 24px;
-          padding: 30px;
-
           box-shadow: var(--shadow-lg);
+
+          animation:
+            modalIn .22s ease;
+        }
+
+        .login-modal {
+          width: min(450px, 100%);
+        }
+
+        @keyframes modalIn {
+          from {
+            opacity: 0;
+            transform: translateY(12px) scale(.98);
+          }
+
+          to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
         }
 
         .modal-header {
           display: flex;
-          justify-content: space-between;
+
           align-items: flex-start;
+          justify-content: space-between;
+
           gap: 20px;
-          margin-bottom: 25px;
+
+          margin-bottom: 24px;
         }
 
         .modal-header h2 {
-          font-size: 28px;
-          margin-top: 5px;
+          margin-top: 4px;
+
+          font-size: 27px;
+          font-weight: 850;
+
+          letter-spacing: -.8px;
         }
 
         .modal-subtitle {
-          color: var(--muted);
-          margin-top: 8px;
-          font-size: 14px;
+          margin-top: 7px;
+
+          color: var(--text-light);
+
+          font-size: 13px;
         }
 
         .close {
-          width: 38px;
-          height: 38px;
+          width: 37px;
+          height: 37px;
+
+          flex-shrink: 0;
+
           border: none;
           border-radius: 50%;
 
-          background: #eef3f4;
-          color: var(--brand-dark);
+          color: var(--primary-dark);
+          background: #edf3f4;
 
-          font-size: 21px;
+          font-size: 20px;
+
+          transition: .2s ease;
         }
+
+        .close:hover {
+          background: #dfecee;
+          transform: rotate(5deg);
+        }
+
+        /* =====================================================
+           LESSONS
+           ===================================================== */
 
         .lesson {
           display: flex;
           align-items: center;
-          gap: 14px;
 
-          padding: 15px;
+          gap: 13px;
 
-          border: 1px solid var(--border);
+          padding: 14px;
+
+          margin-bottom: 8px;
+
+          border:
+            1px solid
+            var(--border);
+
           border-radius: 13px;
 
-          margin-bottom: 9px;
+          background: white;
 
           transition: .2s ease;
         }
 
         .lesson:hover {
-          border-color: rgba(0,90,122,.25);
-          background: var(--brand-soft);
+          border-color: #c8dfe3;
+
+          background: #f7fbfc;
+
+          transform: translateX(2px);
         }
 
         .lesson-number {
@@ -968,185 +1612,184 @@ export default function App() {
 
           border-radius: 9px;
 
-          background: var(--brand-light);
-          color: var(--brand);
+          color: var(--primary);
 
-          font-size: 12px;
-          font-weight: 800;
+          background: var(--primary-light);
+
+          font-size: 11px;
+          font-weight: 900;
         }
 
         .lesson.completed .lesson-number {
-          background: #e1f4ee;
           color: var(--green);
+          background: var(--green-soft);
         }
 
         .lesson-name {
           flex: 1;
-          font-weight: 700;
-          font-size: 14px;
+
+          font-size: 13px;
+          font-weight: 750;
         }
 
         .lesson-status {
           color: var(--green);
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: .5px;
+
+          font-size: 9px;
+          font-weight: 900;
+
+          letter-spacing: .8px;
         }
 
         .lesson-arrow {
-          color: var(--brand);
-          font-weight: 800;
+          color: var(--primary);
+
+          font-size: 16px;
+          font-weight: 900;
         }
 
         /* =====================================================
            LOGIN
            ===================================================== */
 
-        .login-modal {
-          width: min(440px,100%);
-          background: white;
-          border-radius: 23px;
-          padding: 30px;
-          box-shadow: var(--shadow-lg);
-        }
-
-        .login-modal h2 {
-          font-size: 28px;
+        .login-title {
           margin-bottom: 7px;
+
+          font-size: 28px;
+          font-weight: 850;
         }
 
         .login-description {
-          color: var(--muted);
-          font-size: 14px;
-          line-height: 1.6;
-          margin-bottom: 22px;
+          margin-bottom: 21px;
+
+          color: var(--text-soft);
+
+          font-size: 13px;
+          line-height: 1.65;
         }
 
         .roles {
           display: grid;
-          grid-template-columns: repeat(3,1fr);
-          gap: 8px;
-          margin-bottom: 18px;
+
+          grid-template-columns:
+            repeat(3, 1fr);
+
+          gap: 7px;
+
+          margin-bottom: 17px;
         }
 
         .role-button {
-          border: 1px solid var(--border);
-          background: white;
+          padding: 12px 5px;
+
+          border:
+            1px solid
+            var(--border);
+
           border-radius: 10px;
-          padding: 13px 6px;
 
-          font-size: 12px;
-          font-weight: 700;
+          color: var(--text-soft);
+          background: white;
 
-          color: var(--muted);
+          font-size: 11px;
+          font-weight: 800;
+
+          transition: .2s ease;
+        }
+
+        .role-button:hover {
+          border-color: #bdd4d9;
         }
 
         .role-button.active {
-          border-color: var(--brand);
-          background: var(--brand-light);
-          color: var(--brand);
+          color: var(--primary);
+
+          border-color:
+            #9bcbd2;
+
+          background:
+            var(--primary-light);
         }
 
         .input {
           width: 100%;
-          border: 1px solid #dbe5e8;
-          border-radius: 10px;
 
           padding: 13px 14px;
 
+          margin-bottom: 10px;
+
           outline: none;
 
-          margin-bottom: 11px;
+          border:
+            1px solid
+            #d9e4e7;
 
-          font-size: 14px;
+          border-radius: 10px;
+
+          color: var(--text);
+
+          background: white;
+
+          font-size: 13px;
+
+          transition: .2s ease;
         }
 
         .input:focus {
-          border-color: var(--brand);
-          box-shadow: 0 0 0 3px rgba(0,90,122,.08);
+          border-color: var(--primary);
+
+          box-shadow:
+            0 0 0 3px
+            rgba(0,101,127,.08);
         }
 
         .login-submit {
           width: 100%;
-          border: none;
-          border-radius: 10px;
+
+          margin-top: 4px;
 
           padding: 14px;
 
-          background: var(--brand);
+          border: none;
+          border-radius: 10px;
+
           color: white;
+          background: var(--primary);
 
-          font-weight: 800;
+          font-size: 13px;
+          font-weight: 850;
 
-          margin-top: 4px;
+          transition: .2s ease;
         }
 
         .login-submit:hover {
-          background: var(--brand-dark);
-        }
-
-        /* =====================================================
-           LOGGED-IN PANEL
-           ===================================================== */
-
-        .user-panel {
-          padding: 24px 6%;
-          background: var(--brand-soft);
-          border-bottom: 1px solid #dcebed;
-        }
-
-        .user-panel-inner {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 20px;
-
-          background: white;
-          border: 1px solid var(--border);
-
-          border-radius: 17px;
-          padding: 20px 23px;
-
-          box-shadow: var(--shadow-sm);
-        }
-
-        .user-role {
-          color: var(--brand);
-          text-transform: uppercase;
-          font-size: 10px;
-          letter-spacing: 1.5px;
-          font-weight: 800;
-          margin-bottom: 5px;
-        }
-
-        .user-panel h3 {
-          font-size: 19px;
-        }
-
-        .logout {
-          border: 1px solid #dbe5e8;
-          background: white;
-          color: var(--brand-dark);
-          border-radius: 9px;
-          padding: 9px 14px;
-          font-weight: 700;
+          background: var(--primary-dark);
         }
 
         /* =====================================================
            RESPONSIVE
            ===================================================== */
 
-        @media (max-width: 1000px) {
+        @media (max-width: 1050px) {
 
           .hero {
             grid-template-columns: 1fr;
+
             gap: 45px;
+          }
+
+          .learning-preview {
+            max-width: 650px;
           }
 
           .course-grid,
           .journey-grid,
           .role-grid {
             grid-template-columns: 1fr;
+          }
+
+          .course-card {
+            max-width: 700px;
           }
 
           .nav-links {
@@ -1165,21 +1808,29 @@ export default function App() {
             display: flex;
 
             position: absolute;
-            top: 78px;
+
+            top: 76px;
             left: 0;
             right: 0;
 
             padding: 24px 6%;
 
-            background: white;
-
-            border-bottom: 1px solid var(--border);
-
             flex-direction: column;
             align-items: flex-start;
 
-            gap: 20px;
+            gap: 19px;
+
+            background: white;
+
+            border-bottom:
+              1px solid
+              var(--border);
+
+            box-shadow:
+              0 15px 30px
+              rgba(0,30,40,.07);
           }
+
         }
 
         @media (max-width: 650px) {
@@ -1189,24 +1840,62 @@ export default function App() {
           }
 
           .hero {
-            padding: 60px 5%;
+            padding:
+              60px 5%
+              65px;
           }
 
           .hero h1 {
-            font-size: 44px;
-            letter-spacing: -2px;
+            font-size: 45px;
+            letter-spacing: -2.7px;
           }
 
           .hero-description {
-            font-size: 16px;
+            font-size: 15px;
           }
 
-          .section {
-            padding: 70px 5%;
+          .section,
+          .role-section {
+            padding:
+              70px 5%;
+          }
+
+          .section-heading h2 {
+            letter-spacing: -1.2px;
+          }
+
+          .learning-preview {
+            padding: 20px;
+            border-radius: 20px;
+          }
+
+          .progress-ring {
+            width: 65px;
+            height: 65px;
+          }
+
+          .progress-ring::after {
+            width: 50px;
+            height: 50px;
           }
 
           .stats {
             grid-template-columns: 1fr;
+          }
+
+          .dashboard-header {
+            align-items: flex-start;
+          }
+
+          .overall-percent {
+            font-size: 26px;
+          }
+
+          .cta-box {
+            flex-direction: column;
+            align-items: flex-start;
+
+            padding: 27px;
           }
 
           .footer-main {
@@ -1219,12 +1908,14 @@ export default function App() {
 
           .course-modal,
           .login-modal {
-            padding: 23px;
+            padding: 22px;
+            border-radius: 20px;
           }
 
           .lesson-status {
             display: none;
           }
+
         }
 
       `}</style>
@@ -1233,7 +1924,11 @@ export default function App() {
           NAVBAR
           ===================================================== */}
 
-      <header className={`navbar ${mobileMenu ? "mobile-open" : ""}`}>
+      <header
+        className={`navbar ${
+          mobileMenu ? "mobile-open" : ""
+        }`}
+      >
 
         <div className="brand">
           <div className="brand-symbol">E</div>
@@ -1241,10 +1936,35 @@ export default function App() {
         </div>
 
         <nav className="nav-links">
-          <a href="#home">Home</a>
-          <a href="#courses">Learning Paths</a>
-          <a href="#journey">How It Works</a>
-          <a href="#progress">Progress</a>
+
+          <a
+            href="#home"
+            onClick={() => setMobileMenu(false)}
+          >
+            Home
+          </a>
+
+          <a
+            href="#courses"
+            onClick={() => setMobileMenu(false)}
+          >
+            Learning Paths
+          </a>
+
+          <a
+            href="#journey"
+            onClick={() => setMobileMenu(false)}
+          >
+            How It Works
+          </a>
+
+          <a
+            href="#progress"
+            onClick={() => setMobileMenu(false)}
+          >
+            Progress
+          </a>
+
         </nav>
 
         <div className="nav-actions">
@@ -1252,14 +1972,14 @@ export default function App() {
           {!loggedIn ? (
             <>
               <button
-                className="outline-button"
+                className="btn btn-outline"
                 onClick={() => setShowLogin(true)}
               >
-                Login
+                Sign in
               </button>
 
               <button
-                className="brand-button"
+                className="btn btn-primary"
                 onClick={() => setShowLogin(true)}
               >
                 Get Started
@@ -1267,10 +1987,10 @@ export default function App() {
             </>
           ) : (
             <button
-              className="outline-button"
+              className="btn btn-outline"
               onClick={() => setLoggedIn(false)}
             >
-              Logout
+              Sign out
             </button>
           )}
 
@@ -1278,9 +1998,12 @@ export default function App() {
 
         <button
           className="menu-button"
-          onClick={() => setMobileMenu(!mobileMenu)}
+          aria-label="Open navigation"
+          onClick={() =>
+            setMobileMenu(!mobileMenu)
+          }
         >
-          ☰
+          {mobileMenu ? "×" : "☰"}
         </button>
 
       </header>
@@ -1290,32 +2013,42 @@ export default function App() {
           ===================================================== */}
 
       {loggedIn && (
+
         <div className="user-panel">
+
           <div className="user-panel-inner">
 
             <div>
+
               <div className="user-role">
                 {role} dashboard
               </div>
 
               <h3>
+
                 {role === "student"
-                  ? "Welcome back. Ready to learn?"
+                  ? "Welcome back. Keep moving forward."
                   : role === "parent"
-                  ? "Student Performance Overview"
-                  : "Educator Learning Overview"}
+                  ? "Student performance overview"
+                  : "Educator learning overview"}
+
               </h3>
+
             </div>
 
             <button
-              className="logout"
-              onClick={() => setLoggedIn(false)}
+              className="btn btn-outline"
+              onClick={() =>
+                setLoggedIn(false)
+              }
             >
               Sign out
             </button>
 
           </div>
+
         </div>
+
       )}
 
       {/* =====================================================
@@ -1324,7 +2057,10 @@ export default function App() {
 
       <main>
 
-        <section className="hero" id="home">
+        <section
+          className="hero"
+          id="home"
+        >
 
           <div className="hero-content">
 
@@ -1333,22 +2069,25 @@ export default function App() {
             </div>
 
             <h1>
-              Learn skills for
+              Skills for
               <br />
               <span>the life ahead.</span>
             </h1>
 
             <p className="hero-description">
-              EliteClass gives students a simple, guided path to
-              prepare for college, understand money, and build
-              healthier lives — one lesson at a time.
+              EliteClass gives students a clear,
+              practical path to prepare for college,
+              understand money, and build healthier
+              lives — one meaningful lesson at a time.
             </p>
 
             <div className="hero-actions">
 
               <button
                 className="hero-primary"
-                onClick={openCourses}
+                onClick={() =>
+                  scrollToSection("courses")
+                }
               >
                 Start My Learning Journey →
               </button>
@@ -1356,14 +2095,10 @@ export default function App() {
               <button
                 className="hero-secondary"
                 onClick={() =>
-                  document
-                    .getElementById("journey")
-                    ?.scrollIntoView({
-                      behavior: "smooth",
-                    })
+                  scrollToSection("journey")
                 }
               >
-                See How It Works
+                Explore How It Works
               </button>
 
             </div>
@@ -1377,8 +2112,9 @@ export default function App() {
             <div className="preview-header">
 
               <div>
-                <div className="eyebrow">
-                  My Learning
+
+                <div className="preview-label">
+                  My learning
                 </div>
 
                 <div className="preview-title">
@@ -1389,10 +2125,13 @@ export default function App() {
                   {totalCompleted} of {totalLessons} lessons
                   completed
                 </div>
+
               </div>
 
               <div className="progress-ring">
-                <strong>{overallProgress}%</strong>
+                <strong>
+                  {overallProgress}%
+                </strong>
               </div>
 
             </div>
@@ -1422,9 +2161,8 @@ export default function App() {
                   <div
                     className="progress-fill"
                     style={{
-                      width: `${
-                        (progress[course.id] / 9) * 100
-                      }%`,
+                      width:
+                        `${getCoursePercentage(course.id)}%`,
                     }}
                   />
 
@@ -1442,12 +2180,15 @@ export default function App() {
             LEARNING PATHS
             ===================================================== */}
 
-        <section className="section" id="courses">
+        <section
+          className="section"
+          id="courses"
+        >
 
           <div className="section-heading">
 
             <div className="eyebrow">
-              Your Learning Paths
+              Your learning paths
             </div>
 
             <h2>
@@ -1457,9 +2198,9 @@ export default function App() {
             </h2>
 
             <p>
-              Choose a learning path and move through nine
-              focused lessons designed to be practical,
-              simple, and easy to complete.
+              Practical learning designed around the
+              decisions and skills students need beyond
+              the classroom.
             </p>
 
           </div>
@@ -1468,7 +2209,11 @@ export default function App() {
 
             {COURSES.map((course) => {
 
-              const completed = progress[course.id];
+              const completed =
+                progress[course.id];
+
+              const percentage =
+                getCoursePercentage(course.id);
 
               return (
 
@@ -1504,9 +2249,7 @@ export default function App() {
                     </span>
 
                     <span>
-                      {Math.round(
-                        (completed / 9) * 100
-                      )}%
+                      {percentage}%
                     </span>
 
                   </div>
@@ -1516,9 +2259,8 @@ export default function App() {
                     <div
                       className="progress-fill"
                       style={{
-                        width: `${
-                          (completed / 9) * 100
-                        }%`,
+                        width:
+                          `${percentage}%`,
                       }}
                     />
 
@@ -1530,12 +2272,15 @@ export default function App() {
                       setSelectedCourse(course.id)
                     }
                   >
+
                     {completed === 0
                       ? "Start Learning"
                       : completed === 9
                       ? "Review Course"
-                      : "Continue Learning"}{" "}
-                    →
+                      : "Continue Learning"}
+
+                    {" →"}
+
                   </button>
 
                 </article>
@@ -1560,7 +2305,7 @@ export default function App() {
           <div className="section-heading">
 
             <div className="eyebrow">
-              How EliteClass Works
+              How EliteClass works
             </div>
 
             <h2>
@@ -1568,64 +2313,45 @@ export default function App() {
             </h2>
 
             <p>
-              No complicated course catalogues. No overwhelming
-              dashboards. Just a clear path forward.
+              No overwhelming course catalogues.
+              No confusing dashboards. Just a clear
+              path forward.
             </p>
 
           </div>
 
           <div className="journey-grid">
 
-            <div className="journey-card">
+            {FEATURES.map((feature) => (
 
-              <div className="journey-number">
-                STEP 01
+              <div
+                className="journey-card"
+                key={feature.number}
+              >
+
+                <div className="journey-number">
+
+                  <span>
+                    STEP {feature.number}
+                  </span>
+
+                  <span className="journey-icon">
+                    {feature.icon}
+                  </span>
+
+                </div>
+
+                <h3>
+                  {feature.title}
+                </h3>
+
+                <p>
+                  {feature.text}
+                </p>
+
               </div>
 
-              <h3>
-                Choose Your Path
-              </h3>
-
-              <p>
-                Start with College Admission, Financial
-                Literacy, or Health & Wellness.
-              </p>
-
-            </div>
-
-            <div className="journey-card">
-
-              <div className="journey-number">
-                STEP 02
-              </div>
-
-              <h3>
-                Learn One Lesson
-              </h3>
-
-              <p>
-                Move through focused lessons without
-                unnecessary complexity.
-              </p>
-
-            </div>
-
-            <div className="journey-card">
-
-              <div className="journey-number">
-                STEP 03
-              </div>
-
-              <h3>
-                Track Your Growth
-              </h3>
-
-              <p>
-                See what you have completed, what remains,
-                and how far you have come.
-              </p>
-
-            </div>
+            ))}
 
           </div>
 
@@ -1643,7 +2369,7 @@ export default function App() {
           <div className="section-heading">
 
             <div className="eyebrow">
-              Your Progress
+              Your progress
             </div>
 
             <h2>
@@ -1653,9 +2379,9 @@ export default function App() {
             </h2>
 
             <p>
-              Students can track their own learning while
-              parents and educators can understand progress
-              at a glance.
+              Students can see their journey while
+              parents and educators can understand
+              progress at a glance.
             </p>
 
           </div>
@@ -1665,9 +2391,15 @@ export default function App() {
             <div className="dashboard-header">
 
               <div>
+
+                <div className="dashboard-label">
+                  Learning overview
+                </div>
+
                 <h3>
                   Overall Learning Progress
                 </h3>
+
               </div>
 
               <div className="overall-percent">
@@ -1681,7 +2413,8 @@ export default function App() {
               <div
                 className="progress-fill"
                 style={{
-                  width: `${overallProgress}%`,
+                  width:
+                    `${overallProgress}%`,
                 }}
               />
 
@@ -1690,30 +2423,39 @@ export default function App() {
             <div className="stats">
 
               <div className="stat">
+
                 <strong>
                   {totalCompleted}
                 </strong>
+
                 <span>
                   Lessons completed
                 </span>
+
               </div>
 
               <div className="stat">
+
                 <strong>
                   {totalLessons - totalCompleted}
                 </strong>
+
                 <span>
                   Lessons remaining
                 </span>
+
               </div>
 
               <div className="stat">
+
                 <strong>
                   {totalLessons}
                 </strong>
+
                 <span>
                   Total lessons
                 </span>
+
               </div>
 
             </div>
@@ -1741,64 +2483,71 @@ export default function App() {
             </h2>
 
             <p>
-              EliteClass connects students, parents, and
-              educators around meaningful learning progress.
+              EliteClass connects students, parents,
+              and educators around meaningful learning
+              progress.
             </p>
 
           </div>
 
           <div className="role-grid">
 
-            <div className="role-card">
+            {ROLES.map((item) => (
 
-              <div className="role-icon">
-                🎓
+              <div
+                className="role-card"
+                key={item.title}
+              >
+
+                <div className="role-icon">
+                  {item.icon}
+                </div>
+
+                <h3>
+                  {item.title}
+                </h3>
+
+                <p>
+                  {item.text}
+                </p>
+
               </div>
 
-              <h3>
-                Students
-              </h3>
+            ))}
+
+          </div>
+
+        </section>
+
+        {/* =====================================================
+            CTA
+            ===================================================== */}
+
+        <section className="cta-section">
+
+          <div className="cta-box">
+
+            <div>
+
+              <h2>
+                Ready to start your journey?
+              </h2>
 
               <p>
-                Start learning immediately, complete lessons,
-                and track your personal progress.
+                Choose a learning path and take
+                your first step today.
               </p>
 
             </div>
 
-            <div className="role-card">
-
-              <div className="role-icon">
-                ◉
-              </div>
-
-              <h3>
-                Parents
-              </h3>
-
-              <p>
-                Understand your child's learning progress,
-                completed courses, and pending lessons.
-              </p>
-
-            </div>
-
-            <div className="role-card">
-
-              <div className="role-icon">
-                ✦
-              </div>
-
-              <h3>
-                Educators
-              </h3>
-
-              <p>
-                Support students, monitor learning activity,
-                and guide them through their learning journey.
-              </p>
-
-            </div>
+            <button
+              className="btn btn-primary"
+              onClick={() =>
+                scrollToSection("courses")
+              }
+            >
+              Explore Learning Paths →
+            </button>
 
           </div>
 
@@ -1827,8 +2576,9 @@ export default function App() {
             </div>
 
             <p className="footer-description">
-              A modern learning platform helping students
-              prepare for college, money, health, and life.
+              A modern learning platform helping
+              students prepare for college, money,
+              health, and life.
             </p>
 
           </div>
@@ -1869,12 +2619,16 @@ export default function App() {
 
         <div
           className="overlay"
-          onClick={() => setSelectedCourse(null)}
+          onClick={() =>
+            setSelectedCourse(null)
+          }
         >
 
           <div
             className="course-modal"
-            onClick={(e) => e.stopPropagation()}
+            onClick={(e) =>
+              e.stopPropagation()
+            }
           >
 
             <div className="modal-header">
@@ -1882,7 +2636,7 @@ export default function App() {
               <div>
 
                 <div className="eyebrow">
-                  {selected.number} · Learning Path
+                  {selected.number} · Learning path
                 </div>
 
                 <h2>
@@ -1898,6 +2652,7 @@ export default function App() {
 
               <button
                 className="close"
+                aria-label="Close"
                 onClick={() =>
                   setSelectedCourse(null)
                 }
@@ -1911,7 +2666,8 @@ export default function App() {
               (lesson, index) => {
 
                 const completed =
-                  index < progress[selected.id];
+                  index <
+                  progress[selected.id];
 
                 return (
 
@@ -1971,64 +2727,68 @@ export default function App() {
       )}
 
       {/* =====================================================
-          LESSON
+          LESSON MODAL
           ===================================================== */}
 
-      {activeLesson !== null && selected && (
+      {activeLesson !== null &&
+        selected && (
 
-        <div className="overlay">
+          <div className="overlay">
 
-          <div className="login-modal">
+            <div className="login-modal">
 
-            <div className="eyebrow">
-              Lesson {activeLesson + 1} of 9
+              <div className="eyebrow">
+                Lesson {activeLesson + 1} of 9
+              </div>
+
+              <h2 className="login-title">
+                {selected.lessons[activeLesson]}
+              </h2>
+
+              <p className="login-description">
+                Your lesson content will appear
+                here. This space can later include
+                videos, reading material, activities,
+                quizzes, and assessments.
+              </p>
+
+              <button
+                className="login-submit"
+                onClick={markComplete}
+              >
+                Complete Lesson ✓
+              </button>
+
+              <button
+                className="btn btn-outline"
+                style={{
+                  width: "100%",
+                  marginTop: "10px",
+                }}
+                onClick={() =>
+                  setActiveLesson(null)
+                }
+              >
+                Back to Learning Path
+              </button>
+
             </div>
-
-            <h2>
-              {selected.lessons[activeLesson]}
-            </h2>
-
-            <p className="login-description">
-              Your lesson content will appear here. This
-              section can later contain videos, reading
-              material, activities, quizzes, and assessments.
-            </p>
-
-            <button
-              className="login-submit"
-              onClick={markComplete}
-            >
-              Complete Lesson ✓
-            </button>
-
-            <button
-              className="outline-button"
-              style={{
-                width: "100%",
-                marginTop: "10px",
-              }}
-              onClick={() =>
-                setActiveLesson(null)
-              }
-            >
-              Back to Learning Path
-            </button>
 
           </div>
 
-        </div>
-
-      )}
+        )}
 
       {/* =====================================================
-          LOGIN
+          LOGIN MODAL
           ===================================================== */}
 
       {showLogin && (
 
         <div
           className="overlay"
-          onClick={() => setShowLogin(false)}
+          onClick={() =>
+            setShowLogin(false)
+          }
         >
 
           <div
@@ -2046,7 +2806,7 @@ export default function App() {
                   Welcome to EliteClass
                 </div>
 
-                <h2>
+                <h2 className="login-title">
                   Sign in
                 </h2>
 
@@ -2054,6 +2814,7 @@ export default function App() {
 
               <button
                 className="close"
+                aria-label="Close"
                 onClick={() =>
                   setShowLogin(false)
                 }
@@ -2064,8 +2825,8 @@ export default function App() {
             </div>
 
             <p className="login-description">
-              Choose your role to enter your EliteClass
-              experience.
+              Select your role to continue to
+              your EliteClass experience.
             </p>
 
             <div className="roles">
@@ -2093,7 +2854,7 @@ export default function App() {
                   setRole("parent")
                 }
               >
-                Parent
+                ◉ Parent
               </button>
 
               <button
@@ -2106,7 +2867,7 @@ export default function App() {
                   setRole("educator")
                 }
               >
-                Educator
+                ✦ Educator
               </button>
 
             </div>
@@ -2126,14 +2887,19 @@ export default function App() {
             <button
               className="login-submit"
               onClick={() => {
+
                 setLoggedIn(true);
                 setShowLogin(false);
+
               }}
             >
+
               Continue as{" "}
               {role.charAt(0).toUpperCase() +
                 role.slice(1)}
+
               {" →"}
+
             </button>
 
           </div>
